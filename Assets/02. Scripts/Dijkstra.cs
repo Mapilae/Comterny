@@ -37,6 +37,14 @@ public class Dijkstra : MonoBehaviour
     public GameObject failPopup;
     public GameObject demoEndObj;
 
+    [Header("노드 스프라이트")]
+    [Tooltip("미선택 노드 스프라이트 (원). 비워두면 버튼의 현재 스프라이트 사용")]
+    public Sprite normalSprite;
+    [Tooltip("선택된 노드 스프라이트 (선택된원)")]
+    public Sprite selectedSprite;
+    [Tooltip("도착 노드 색상")]
+    public Color destinationColor = Color.yellow;
+
     [Header("클리어 후 보스전 (끄면 예전처럼 데모 종료 화면)")]
     public bool goToBossAfterClear = true;
     public string bossSceneName = BossFightEntry.DefaultBossScene;
@@ -57,6 +65,9 @@ public class Dijkstra : MonoBehaviour
             vertexBlocks.Add(new VertexBlock(vertexBlockParent.GetChild(i).GetComponent<Button>()));
         for (var i = 0; i < nodeParent.childCount; i++)
             nodeTexts.Add(nodeParent.GetChild(i).GetComponent<TMP_Text>());
+
+        if (normalSprite == null && vertexBlocks.Count > 0)
+            normalSprite = vertexBlocks[0].vertex.image.sprite;
 
         ResetVertexBlocks();
     }
@@ -82,11 +93,13 @@ public class Dijkstra : MonoBehaviour
     {
         foreach (var vertexBlock in vertexBlocks)
         {
+            vertexBlock.vertex.image.sprite = normalSprite;
             vertexBlock.vertex.image.color = Color.white;
             vertexBlock.vertex.interactable = true;
         }
 
-        vertexBlocks[vertexBlocks.Count - 1].vertex.image.color = Color.green;
+        // 도착 노드는 노란색
+        vertexBlocks[vertexBlocks.Count - 1].vertex.image.color = destinationColor;
 
         for (var i = 0; i < nodeTexts.Count; i++) weight[i] = Random.Range(1, 6);
 
@@ -107,8 +120,15 @@ public class Dijkstra : MonoBehaviour
         pathText.text = "A";
         clickList.Clear();
         clickList.Add(1);
-        vertexBlocks[0].vertex.image.color = Color.red;
-        vertexBlocks[0].vertex.interactable = false;
+        // 시작 노드는 처음부터 선택된 상태
+        SetSelected(vertexBlocks[0]);
+    }
+
+    private void SetSelected(VertexBlock block)
+    {
+        if (selectedSprite != null) block.vertex.image.sprite = selectedSprite;
+        block.vertex.image.color = Color.white;
+        block.vertex.interactable = false;
     }
 
     public void ImgClick(int index)
@@ -119,8 +139,7 @@ public class Dijkstra : MonoBehaviour
 
         // foreach (var arrow in nodeBlocks[index - 1].adjustArrows) arrow.SetActive(false);
         clickList.Add(index);
-        vertexBlocks[index - 1].vertex.image.color = Color.red;
-        vertexBlocks[index - 1].vertex.interactable = false;
+        SetSelected(vertexBlocks[index - 1]);
 
         Debug.Log(clickList.Count);
     }
